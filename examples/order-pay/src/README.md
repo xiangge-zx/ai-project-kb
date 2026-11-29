@@ -1,0 +1,1 @@
+示例只保留目录。PayController、PayService、IdempotencyGuard 的方法体不在这个骨架里。

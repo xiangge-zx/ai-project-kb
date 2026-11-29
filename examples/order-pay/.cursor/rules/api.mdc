@@ -1,0 +1,5 @@
+---
+globs: src/interfaces/**
+alwaysApply: false
+---
+改接口层时先读 docs/modules/README.md，再只打开对应模块的 README。
