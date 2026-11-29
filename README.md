@@ -1,8 +1,8 @@
 # ai-project-kb
 
-把项目知识按五层放进 Git 仓库，让编程代理每一轮只打开被点名的文件。
+把项目知识按槽放进 Git。每一格单独成立，缺一格不影响其余。格子之间只留路径，不把对方的正文抄进来。
 
-本仓库是一份技能，外加一套订单与支付的文档骨架。骨架在 [`examples/order-pay`](examples/order-pay)，没有可编译源码，也没有密钥。
+本仓库是一份技能，外加一套订单与支付的文档骨架。骨架在 [`examples/order-pay`](examples/order-pay)，没有可编译源码，也没有密钥。示例只填了这个样例真正有的槽，不是一份必须整套安装的目录。
 
 完整示例：https://github.com/xiangge-zx/ai-project-kb
 
@@ -17,36 +17,44 @@
 
 拷贝后，在目标业务仓库里按 [`SKILL.md`](SKILL.md) 建文档。业务仓库的模块名替换示例里的 `billing`、`auth`。
 
-## 五层
+## 目录怎么分
 
-同一条规则只写一个地方。入口负责指路。决策写为什么。模块写代码放哪。流程写这一步从哪进、到哪出。变更记录只在知识变了以后留下痕迹。
+同一条规则只写一个地方。入口只列实际有的槽。决策写为什么。模块写代码放哪。流程写这一步从哪进、到哪出。变更记录只在知识变了以后留下痕迹。
 
-| 层 | 放什么 | 这一轮何时打开 |
+这几格各自独立。仓库里没有 `flows/` 时，`docs/adr/` 照常单独使用。没有 domain 文件，架构页和模块 README 照常读。已有文档用了别的目录名，沿用现有路径，写进 `AGENTS.md` 的地图即可。不要为了对齐示例再建一套平行目录。
+
+| 目录 | 放什么 | 这一轮何时打开 |
 |----|--------|----------------|
-| L1 项目级 | 根上的 `AGENTS.md`，短的 `ARCHITECTURE.md`，给人看的 `README.md` | 工具开场就会带上，所以必须短 |
-| L2 架构决策 | `docs/adr/` 一篇决策一个编号 | 改到某条旧决定时 |
-| L3 模块级 | `docs/architecture/package-map.md` 一行一个模块；该模块 README 写入口 | 改这个模块时先看 map，再只进这一份 |
-| L4 业务流程 | `docs/flows/` 一条流程一个文件；`docs/domain/` 放跨模块不变量 | 这次改动碰到这条流程或这条规则 |
-| L5 变更维护 | `docs/changelog/` | 知识变了才写 |
+| 项目入口 | `README.md`、`AGENTS.md`。整体架构写在 `docs/architecture/overview.md`，这两份只留路径 | 根上的文件开场会带上，所以必须短 |
+| 架构现状 | `docs/architecture/` 的全景、依赖、包地图、数据流 | 要看全景、依赖或数据流时 |
+| 架构决策 | `docs/adr/` 一篇决策一个编号 | 改到某条旧决定时 |
+| 模块 | `package-map.md` 一行一个模块；该模块 README 写入口 | 改这个模块时先看 map，再只进这一份 |
+| 业务流程 | `docs/flows/` 一条流程一个文件；`docs/domain/` 放跨模块不变量 | 这次改动碰到这条流程或这条规则 |
+| 变更记录 | `docs/changelog/` | 知识变了才写 |
 
-`docs/architecture/` 留下全景、分层、`package-map.md`、`params.md`。公共参数只记名字、单位、谁在用。`docs/conventions/` 收几条禁止事项。
+`docs/architecture/` 放全景、模块依赖、`package-map.md`、数据流。需要时再加 `params.md`，只记名字、单位、谁在用。根上不另放 `ARCHITECTURE.md`。`docs/conventions/` 收几条禁止事项。变更记在 `docs/changelog/`，不再单开一套 `docs/decisions/`。
 
 决策放在 `docs/adr`。已有仓库若已经使用 `docs/architecture/decisions`，沿用该目录，并在 `AGENTS.md` 的地图里写明。不要两套并存。
 
-`CLAUDE.md`、`.cursor/rules/`、`CODEMAP.md`、`llms.txt`、`docs/generated/`、`docs/agent-notes/` 是适配和边门，不进五层表。入口文件各家工具不同，仓库只维护 `AGENTS.md`，适配文件放在示例里。
+`CLAUDE.md`、`.cursor/rules/`、`CODEMAP.md`、`llms.txt`、`docs/generated/`、`docs/agent-notes/` 是适配和边门，不进上面的目录表。入口文件各家工具不同，仓库只维护 `AGENTS.md`，适配文件放在示例里。
 
 ```mermaid
-flowchart TD
-  agents[L1 AGENTS.md] --> map[L3 package-map]
-  map --> billing[billing README]
-  billing --> adr[L2 adr 0001]
-  billing --> callbackFlow[L4 payment-callback]
-  billing --> handler[handleCallback]
+flowchart LR
+  arch[architecture]
+  adr[adr]
+  domain[domain]
+  flow[flows]
+  pkg[module README]
+  arch -.-> pkg
+  adr -.-> pkg
+  domain -.-> flow
 ```
+
+虚线只表示路径。少了其中一格，其余文件仍然单独成立。改支付回调时，理由、步骤、退款规则各自在自己的文件里，这次用不到的不要打开。
 
 ## 一次改动打开哪些
 
-按示例改支付回调的幂等时，打开这些文件：
+按示例改支付回调的幂等时，下面这些文件都在，可以按需打开。少了任意一份就跳过，不必为此补文件。
 
 1. `AGENTS.md`（通常已经在这一轮里）
 2. [`docs/architecture/package-map.md`](examples/order-pay/docs/architecture/package-map.md)
@@ -65,7 +73,7 @@ flowchart TD
 | 新增一个接口入口 | 核对模块 README 的入口 |
 | 新增一个一级模块 | 补 package-map 和该模块 README |
 | 改了挡重、状态或一条不能破的规则 | 改对应的流程或 domain，必要时新开一篇 ADR |
-| 换了谁能调谁 | 改 `layering.md`，并新开一篇 ADR |
+| 换了谁能调谁 | 改 `module-dependencies.md`，并新开一篇 ADR |
 | 同一个数在两个地方各写了一套 | 收进 `params.md`，只留名字、单位、谁在用 |
 
 ## 示例目录
@@ -74,9 +82,8 @@ flowchart TD
 
 ```text
 examples/order-pay/
-├── AGENTS.md                         # L1，200 行以内，只做目录
-├── ARCHITECTURE.md                   # L1，整体怎么运转
-├── README.md                         # 给人看的说明
+├── AGENTS.md                         # 200 行以内，只做目录
+├── README.md                         # 给人看的说明，架构只留路径
 ├── CLAUDE.md                         # 适配，一行 @AGENTS.md
 ├── .env.example                      # 只有键名
 ├── .cursor/rules/                    # 适配，Cursor 短规则
@@ -84,26 +91,27 @@ examples/order-pay/
 ├── CODEMAP.md                        # 边门，工具生成，按行查阅
 ├── docs/
 │   ├── README.md
-│   ├── architecture/                 # 全景、分层、package-map、参数
+│   ├── architecture/                 # 全景、依赖、package-map、数据流
 │   │   ├── README.md
-│   │   ├── overview.md
-│   │   ├── layering.md
-│   │   ├── package-map.md            # L3
-│   │   └── params.md
-│   ├── adr/                          # L2
+│   │   ├── overview.md               # 整体架构在这里
+│   │   ├── module-dependencies.md
+│   │   ├── package-map.md
+│   │   ├── data-flow.md
+│   │   └── params.md                 # 有两套数字时才需要
+│   ├── adr/
 │   │   ├── README.md
 │   │   └── 0001-callback-idempotency.md
-│   ├── modules/                      # L3 模块详解
+│   ├── modules/
 │   │   ├── README.md
 │   │   ├── auth/README.md
 │   │   └── billing/README.md
-│   ├── flows/                        # L4
+│   ├── flows/
 │   │   └── payment-callback.md
-│   ├── domain/                       # L4
+│   ├── domain/
 │   │   └── payment.md
 │   ├── conventions/                  # 禁止事项
 │   │   └── README.md
-│   ├── changelog/                    # L5
+│   ├── changelog/
 │   │   └── README.md
 │   ├── generated/                    # 边门
 │   │   └── README.md
@@ -120,22 +128,23 @@ examples/order-pay/
 
 ## 示例文件
 
-### L1 [`AGENTS.md`](examples/order-pay/AGENTS.md)
+### 入口 [`AGENTS.md`](examples/order-pay/AGENTS.md)
 
 ```markdown
 # 这个仓库
 
 订单与支付。200 行以内。
 
-改代码前先看下面的地图，只打开这次碰到的那一层 README。
+改代码前先看下面的地图。地图只列这个仓库里实际有的槽。缺的槽位跳过，不要为了凑齐去新建。
+格子之间只留路径，不把对方的正文抄进来。
 草稿和生成物默认不读。
 公共参数的名字以 docs/architecture/params.md 为准。密钥值放项目根目录的环境文件。
 
 # 文档地图
 
-ARCHITECTURE.md，整体架构一页。
+整体架构在 docs/architecture/overview.md，根上不另放 ARCHITECTURE.md。
 docs/README.md，往下是 architecture、adr、modules、flows、domain、conventions、changelog。
-architecture 放全景、分层、package-map、公共参数。
+architecture 放全景、模块依赖、package-map、数据流、公共参数。
 adr 一篇决策一个编号。
 package-map 一行一个一级模块，再进该模块 README。
 flows 放一条流程从哪进、到哪出。
@@ -145,21 +154,11 @@ changelog 只在知识变了的时候记。
 查符号时按模块 README 的提示看 CODEMAP.md 里相关的行。
 ```
 
-### L1 [`ARCHITECTURE.md`](examples/order-pay/ARCHITECTURE.md)
+### 架构现状 [`docs/architecture/overview.md`](examples/order-pay/docs/architecture/overview.md)
 
-```markdown
-# 整体架构
+根上不另放 `ARCHITECTURE.md`。全景、谁能调谁、数据从哪条流程进去，分别在 `overview.md`、`module-dependencies.md`、`data-flow.md`。
 
-订单与支付。入口在 interfaces，用例在 application，规则在 domain，渠道和库在 infrastructure。
-
-谁能调谁见 docs/architecture/layering.md。
-模块职责见 docs/architecture/package-map.md。
-系统全景图见 docs/architecture/overview.md。
-
-改某一笔业务时，先看 AGENTS.md 的文档地图，只打开被点名的那一层。
-```
-
-### L2 [`docs/adr/0001-callback-idempotency.md`](examples/order-pay/docs/adr/0001-callback-idempotency.md)
+### 架构决策 [`docs/adr/0001-callback-idempotency.md`](examples/order-pay/docs/adr/0001-callback-idempotency.md)
 
 ```markdown
 # 0001 回调先按订单号挡重
@@ -171,7 +170,7 @@ changelog 只在知识变了的时候记。
 多一次查询。换渠道也留着这个判断。
 ```
 
-### L3 [`docs/architecture/package-map.md`](examples/order-pay/docs/architecture/package-map.md)
+### 模块地图 [`docs/architecture/package-map.md`](examples/order-pay/docs/architecture/package-map.md)
 
 ```markdown
 # Package Map
@@ -184,7 +183,7 @@ changelog 只在知识变了的时候记。
 | auth | docs/modules/auth | 登录、鉴权 | 公共身份接口 | 改支付回调时不要打开 |
 ```
 
-### L3 [`docs/modules/billing/README.md`](examples/order-pay/docs/modules/billing/README.md)
+### 模块说明 [`docs/modules/billing/README.md`](examples/order-pay/docs/modules/billing/README.md)
 
 ```markdown
 # billing
@@ -196,15 +195,16 @@ application 里的 PayService.create 发起扣款。
 PayService.handleCallback 处理回调入账。
 domain 里的 IdempotencyGuard 按订单号挡住重复请求。
 
-改回调时打开 docs/adr/0001-callback-idempotency.md。
-同时打开 docs/flows/payment-callback.md。
-超时和重试只有这次要改数字，才打开 docs/architecture/params.md。
+理由在 docs/adr/0001-callback-idempotency.md。这次要看为什么挡重，才打开。
+步骤在 docs/flows/payment-callback.md。这次要看从哪进、到哪出，才打开。
 退款上限在 docs/domain/payment.md。这次不改退款，就不要打开。
+超时和重试只有这次要改数字，才打开 docs/architecture/params.md。
+上面几份少了任意一份，这一页仍然单独成立。
 只有这次任务就是换签，才动渠道签名。
 要查符号时，只看 CODEMAP.md 里 billing 相关的行。
 ```
 
-### L4 [`docs/flows/payment-callback.md`](examples/order-pay/docs/flows/payment-callback.md)
+### 流程 [`docs/flows/payment-callback.md`](examples/order-pay/docs/flows/payment-callback.md)
 
 ```markdown
 # 支付回调
@@ -217,7 +217,7 @@ PayService.handleCallback 入账前先问 IdempotencyGuard。
 挡重的理由和代价见 docs/adr/0001。退款规则见 domain/payment.md，改回调时不打开。
 ```
 
-### L4 [`docs/domain/payment.md`](examples/order-pay/docs/domain/payment.md)
+### 领域规则 [`docs/domain/payment.md`](examples/order-pay/docs/domain/payment.md)
 
 ```markdown
 # 支付里跨模块的不变量
@@ -227,7 +227,7 @@ PayService.handleCallback 入账前先问 IdempotencyGuard。
 回调挡重不写在这里，见 docs/adr/0001。
 ```
 
-### L5
+### 变更记录
 
 [`docs/changelog/README.md`](examples/order-pay/docs/changelog/README.md) 只在知识变了时记一条。普通 bug 不记。
 
@@ -251,7 +251,8 @@ PayService.handleCallback 入账前先问 IdempotencyGuard。
 | [`docs/README.md`](examples/order-pay/docs/README.md) | 第二层目录，写明何时打开下一层 |
 | [`docs/architecture/README.md`](examples/order-pay/docs/architecture/README.md) | 全景、分层、package-map、参数的门牌 |
 | [`docs/architecture/overview.md`](examples/order-pay/docs/architecture/overview.md) | 一张结构图。改单笔业务时不打开 |
-| [`docs/architecture/layering.md`](examples/order-pay/docs/architecture/layering.md) | 谁能调谁 |
+| [`docs/architecture/module-dependencies.md`](examples/order-pay/docs/architecture/module-dependencies.md) | 谁能调谁 |
+| [`docs/architecture/data-flow.md`](examples/order-pay/docs/architecture/data-flow.md) | 数据从哪条流程进去 |
 | [`docs/architecture/params.md`](examples/order-pay/docs/architecture/params.md) | 公共参数的名字 |
 | [`docs/modules/README.md`](examples/order-pay/docs/modules/README.md) | 指向 package-map 和各模块 README |
 | [`docs/modules/auth/README.md`](examples/order-pay/docs/modules/auth/README.md) | 登录模块。改回调时不打开 |
@@ -259,12 +260,13 @@ PayService.handleCallback 入账前先问 IdempotencyGuard。
 
 ## 先放哪些
 
-1. 根上 `AGENTS.md` 和短的 `ARCHITECTURE.md`。
-2. `docs/` 各层 README 先写门牌，门后可以先空着。
-3. `package-map.md` 先列这周会改的模块。该模块补自己的 README，写上入口和两三个关键块。
-4. `params.md` 只收已经在两个地方出现过的数。
-5. ADR 只补确认过、一改就容易被改回去的那一条。
-6. 流程只补正在改的那一条。
+先放已经有、一改就容易丢的那一格。缺的槽位跳过，不建空文件。
+
+1. 根上 `AGENTS.md` 只列实际存在的目录。
+2. 这周会改的模块，补 `package-map.md` 的一行和该模块 README。
+3. ADR 只补确认过、一改就容易被改回去的那一条。
+4. 流程只补正在改的那一条。
+5. domain、conventions、changelog 有内容再加。
 
 没发生过的决定不要写进 ADR。写进去之后，代理会把它当成必须遵守的历史。
 
